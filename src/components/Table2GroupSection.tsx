@@ -16,6 +16,8 @@ import type { Product, ProductInUI,GroupNode } from "../types/Product";
 import { toPx } from "../utils/convert"
 import Row2 from "./Row2"
 import React,{useState,useCallback} from "react";
+import { type SortField,type UseSortReturn } from './useSort';
+import Sort from './Sort';
 
 export interface GroupSectionProps {
     group: GroupNode;// 当前分组节点
@@ -42,17 +44,21 @@ export interface GroupSectionProps {
         columnIndex: number,
         column: ColumnConfig,
     )=> boolean;// 判断列是否可编辑的函数
+
+    aboutSorting:UseSortReturn;// 关于排序的属性和方法
 }
 
 interface BaseCellProps {
     width: Width;
     left?: number;
     sticky?: boolean;
+    columnConfig?: ColumnConfig;
     children?: React.ReactNode;
 }
 
 type BaseCellDomProps = React.HTMLAttributes<HTMLDivElement>;
-type HeaderCellProps = BaseCellProps & BaseCellDomProps;
+type HeaderCellProps = BaseCellProps & BaseCellDomProps & {aboutSorting:UseSortReturn};
+
 
 interface TableSectionProps {
     data: ProductInUI[];// 当前分组下的数据行
@@ -82,6 +88,7 @@ interface TableSectionProps {
         columnIndex: number,
         column: ColumnConfig,
     )=> boolean;// 判断列是否可编辑的函数
+    aboutSorting:UseSortReturn,
 }
 // —— 计算整表宽度（包含缩进列）
 function calcTableWidth(indentWidth: number, columnsConfig: ColumnConfig[]): number {
@@ -101,13 +108,24 @@ function calcTableWidth(indentWidth: number, columnsConfig: ColumnConfig[]): num
     return total;
 }
 
-function HeaderCell({ children, width, left, sticky, style: styleFromProps, ...rest }: HeaderCellProps) {
+function HeaderCell({ children, width, left, sticky, style: styleFromProps, aboutSorting,columnConfig,...rest }: HeaderCellProps) {
+        const [isMouseOver, setIsMouseOver] = useState(false);
+        const handleMouseEnter = () => {
+            setIsMouseOver(true);
+        };
+        const handleMouseLeave = () => {
+            setIsMouseOver(false);
+        };
         const w = typeof width === "number" ? `${width}px` : width;
         const px = typeof width === "number" ? width : toPx(width, COLUMN_DEFAULT_WIDTH);
         const style: React.CSSProperties = {
             width: w,
             minWidth: w,
             maxWidth: w,
+            height:"50px",
+            display:"flex",
+            flexDirection:"row",
+            alignItems:"center",
             left: sticky ? left : undefined,
             position: sticky ? "sticky" : undefined,
             zIndex: sticky ? 5 : undefined,
@@ -121,10 +139,35 @@ function HeaderCell({ children, width, left, sticky, style: styleFromProps, ...r
             flex: `0 0 ${px}px`,
             flexShrink: 0,
             fontWeight: 500,
+            backgroundColor: isMouseOver ? 'rgba(51, 44, 44, 0.08)' : undefined,
+            cursor: 'pointer',
             ...(styleFromProps || {}),
         };
 
-        return <div style={style} {...rest}>{children}</div>;
+        const {
+            handleSortChange,
+            getSortInfo,
+            totalSortKeys,            
+        } = aboutSorting || {};
+
+        const columnName = columnConfig?.columnName || '';
+
+        return <div style={style} {...rest} 
+        onClick={(e)=>{e.stopPropagation();}}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        >
+            {children}
+            <Sort
+                sortKey={columnName}
+                columnKey={columnName}
+                onSortChange={handleSortChange}
+                style={{ marginLeft: '4px' }}
+                sortPriority={getSortInfo(columnName).priority}
+                totalSortKeys={totalSortKeys}
+                isMouseOver={isMouseOver}
+                />
+        </div>;
 }
 
 // —— 分组递归渲染
@@ -136,6 +179,7 @@ export function GroupSection({
     handleRowEdit, handleRowSave, handleRowCancel, handleRowDelete,
     // onRowOrderChange 
     isColumnEditable,
+    aboutSorting,
 }: GroupSectionProps) {
     const indentToTheLeft = INDENT_PER_LEVEL * level + "px";
     const fontWeight = LEVEL_1_FONT_WEIGHT - (level - 1) * FONT_WEIGHT_DECRISE_PER_LEVEL;
@@ -206,6 +250,7 @@ export function GroupSection({
                         handleRowCancel={handleRowCancel}
                         handleRowDelete={handleRowDelete}
                         isColumnEditable={isColumnEditable}
+                        aboutSorting={aboutSorting}
                     />
                 ))
             ) : group.data && group.data.length > 0 ? (
@@ -225,6 +270,7 @@ export function GroupSection({
                         handleRowCancel={handleRowCancel}
                         handleRowDelete={handleRowDelete}
                         isColumnEditable={isColumnEditable}
+                        aboutSorting={aboutSorting}
                     />
                 </div>
             ) : null}
@@ -239,7 +285,7 @@ function TableSection({
     underGroups, getDragRowProps, getDragColumnProps,
     handleCellChange,
     handleRowEdit, handleRowSave, handleRowCancel, handleRowDelete,
-    isColumnEditable,
+    isColumnEditable,aboutSorting,
 }: TableSectionProps) {
     const indentW = indentWidth; // px
     const headerRowStyle: React.CSSProperties = {
@@ -341,7 +387,7 @@ function TableSection({
                 position: "sticky",
             }}>
                 {/* 缩进占位列（冻结） */}
-                <HeaderCell width={indentW} left={0} sticky />
+                <HeaderCell width={indentW} left={0} sticky aboutSorting={aboutSorting}/>
                 {(() => {
                     let accLeft = indentW;
                     return columnsConfig.map((col, ci) => {
@@ -350,9 +396,11 @@ function TableSection({
                         const cell = (
                             <HeaderCell
                                 key={col.columnName}
+                                columnConfig={col}
                                 width={w}
                                 left={ci < freezeCount ? accLeft : undefined}
                                 sticky={ci < freezeCount}
+                                aboutSorting={aboutSorting}
                                 {...dragColumnProps}
                             >
                                 {col.title}

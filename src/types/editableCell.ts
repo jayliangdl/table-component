@@ -27,7 +27,8 @@ export const EventName = {
   onBlur: 'ON_BLUR',
   onChange:'ON_CHANEG',  
   onDataFetched: 'ON_DATA_FETCHED',
-  onGroupSubmit: 'ON_GROUP_SUBMIT'
+  onGroupSubmit: 'ON_GROUP_SUBMIT',
+  onSortChange: 'ON_SORT_CHANGE',
 } as const;
 
 export type EventName = typeof EventName[keyof typeof EventName];
@@ -69,6 +70,7 @@ export interface ColumnConfig{
 	readOnly?: boolean; //整列只读
     fixed?: 'left' | 'right'; //固定列
     editable?: boolean; //是否可编辑
+	sortable?: boolean; //是否可排序
     editConfig?: EditConfig; //列编辑配置
     options?: SelectOptionProps[] | {dataSourceFetchUrl:string,labelFieldName:string,valueFieldName:string}; //下拉选项，支持静态数组或远程数据源配置
     displayConfig: DisplayConfig; //显示配置，针对不同类型有不同配置项，比如boolean类型可以配置true/false的标签文本等
@@ -142,6 +144,7 @@ export const sampleColumnsConfig: ColumnConfig[]= [{
 		dataIndex: "name",
 		columnName: "name",
 		editable: true,
+		sortable:true,
 		type: 'text',
 		displayConfig: {
 			type: 'text'
@@ -178,6 +181,7 @@ export const sampleColumnsConfig: ColumnConfig[]= [{
 		dataIndex: "category",
 		columnName: "category",
 		editable: true,
+		sortable:true,
 		type: 'select',
 		displayConfig: {
 			type: 'text'
@@ -217,6 +221,7 @@ export const sampleColumnsConfig: ColumnConfig[]= [{
 		dataIndex: "brand",
 		columnName: "brand",
 		editable: true,
+		sortable:true,
 		type: 'select',
         displayConfig: {
 			type: 'text'
@@ -246,6 +251,7 @@ export const sampleColumnsConfig: ColumnConfig[]= [{
 		dataIndex: "model",
 		columnName: "model",
 		editable: true,
+		sortable:true,
 		type: 'text',
         displayConfig: {
 			type: 'text'
@@ -275,6 +281,7 @@ export const sampleColumnsConfig: ColumnConfig[]= [{
 		dataIndex: "price",
 		columnName: "price",
 		editable: true,
+		sortable:true,
 		type: 'number',
         displayConfig: {
 			type: 'number',

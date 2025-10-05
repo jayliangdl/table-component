@@ -55,3 +55,6 @@
 - 通过使用 memoization 和优化渲染逻辑提升性能。
 - 更新类型和接口定义，使 props 管理更加类型安全和清晰。
 - 新增Table2Util.ts，实现了可拖拽的自定义Hook(useDraggableProps) 和 字段可编辑的自定义Hook(useEditableColumns)，以简化原来Table2.tsx中的代码量。
+
+## 20251005
+- 新增排序功能，添加Sort组件及相关自定义Hook(useSort)，并在Table2和SortDemo中实现排序逻辑；更新EditableCell2、RowCore2和Table2GroupSection以支持排序功能。

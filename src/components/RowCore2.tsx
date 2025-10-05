@@ -5,7 +5,7 @@ import { toPx } from "../utils/convert"
 import { type Width } from "../types/editableCell"
 import EditableCell2 from "./EditableCell2";
 import type { Id } from "../types/id";
-
+import {type UseSortReturn} from "./useSort";
 import {
     COLUMN_DEFAULT_WIDTH,
     GROUP_BG,
@@ -34,6 +34,7 @@ export interface RowCore2Props {
     onEdit: (indexInGroup: number) => void;
     onDelete: (indexInGroup: number) => Promise<void>;
     isColumnEditable: (columnIndex: number,column: ColumnConfig) => boolean;
+    aboutSorting?:UseSortReturn;
 }
 
 // —— 基础单元格（纯内联样式）
@@ -77,6 +78,7 @@ const RowCore2 = (rowProps: RowCore2Props) => {
         onEdit,
         onDelete,
         isColumnEditable,
+        aboutSorting
     } = rowProps;
 
     /**

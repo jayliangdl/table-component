@@ -5,9 +5,9 @@ import { sampleColumnsConfig,type ColumnConfig } from "../types/editableCell";
 import {GroupSection} from "./Table2GroupSection"
 
 import { useDraggableProps, useEditableColumns, mergeDraftsIntoGroupsById } from "./Table2Util"
+import { useSort } from './useSort';
 import styles from "./Table2.module.css";
 import type { ProductInUI } from "../types/Product";
-
 
 import {
     MAIN_BG,
@@ -53,6 +53,7 @@ export default function Table2(): JSX.Element {
         }
     });
 
+
     // 获取可编辑列的各种处理函数，useEditableColumns 自定义Hook
     const {
         isColumnEditable,
@@ -68,6 +69,22 @@ export default function Table2(): JSX.Element {
         setGroups,
     });
 
+    const {
+        handleSortChange,
+        getSortInfo,
+        totalSortKeys,
+        sortFields, // 可选：用于调试展示
+        columnSortEventUnsubscribes,
+      } = useSort(columnsConfig);
+
+    const aboutSorting = {
+        handleSortChange,
+        getSortInfo,
+        totalSortKeys,
+        sortFields,
+        columnSortEventUnsubscribes,
+    }   
+
     useEffect(() => {
         // 生成测试数据 - 增加到80条以便展示更多内容
         // TODO:从后台获取数据
@@ -81,6 +98,14 @@ export default function Table2(): JSX.Element {
         setColumnsConfig(sampleColumnsConfig);
         // setColumnsConfig(sampleColumnsConfig.filter((col, index) => index < 4 || index + 1 === sampleColumnsConfig.length));
     }, []);
+
+    
+    // 组件卸载时，取消所有订阅
+    useEffect(() => {
+        return () => {
+        columnSortEventUnsubscribes.forEach(unsub => unsub());
+        };
+    }, [columnsConfig]);
 
     const containerStyle: React.CSSProperties = {
         height: "92vh",
@@ -112,6 +137,7 @@ export default function Table2(): JSX.Element {
                     isColumnEditable={isColumnEditable}
                     getDragRowProps={(index, record, groupKey) => getDraggableRowProps(index, record, groupKey)}
                     getDragColumnProps={(index, record, groupKey) => getDraggableColumnProps(index, record, groupKey)}
+                    aboutSorting={aboutSorting}
                 />
             ))}
         </div>

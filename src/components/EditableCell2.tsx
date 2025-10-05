@@ -13,7 +13,7 @@ import CustomTextarea,{type TextareaConfigProps} from './baseComponent/CustomTex
 import ActionButton from './ActionButton';
 import { type Id } from '../types/id';
 import { type EditConfig } from '../types/editableCell';
-
+import {type UseSortReturn} from "./useSort";
 
 export interface EditableCellProps {
   columnEditConfig?:EditConfig; //列编辑配置，JSON字符串格式

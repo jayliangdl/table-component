@@ -10,6 +10,7 @@ import './App.css';
 import CustomSelectTest from './components/testcase/CustomSelectTest'
 import GroupedStickyTableDemo from './components/Table2';
 import GroupByCondition from './components/GroupByCondition';
+import SortDemo from './components/SortDemo';
 import Demo from './Demo' ;
 import {groupColumnsOptions} from './utils/mockData';
 
@@ -49,6 +50,8 @@ function App() {
             <Route path="/demo" element={<Demo />} />
             <Route path="/table2" element={<GroupedStickyTableDemo />} />
             <Route path="/groupByCondition" element={<GroupByCondition columnsOptions={()=>{return Promise.resolve(groupColumnsOptions)}}/>} />
+            <Route path="/sort" element={<SortDemo />} />
+
           </Routes>
         </main>
 
