@@ -139,7 +139,7 @@ function HeaderCell({ children, width, left, sticky, style: styleFromProps, abou
             flex: `0 0 ${px}px`,
             flexShrink: 0,
             fontWeight: 500,
-            backgroundColor: isMouseOver ? 'rgba(51, 44, 44, 0.08)' : undefined,
+            backgroundColor: sticky ? HEADER_BG : (isMouseOver ? 'rgba(51, 44, 44, 0.08)' : 'transparent'),
             cursor: 'pointer',
             ...(styleFromProps || {}),
         };
